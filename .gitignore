@@ -22,7 +22,7 @@ gen_brew_images.py
 __pycache__/
 *.pyc
 .tools/
-scripts/
+
 check_*.py
 debug*.py
 test_*.py
@@ -59,3 +59,7 @@ images/article-20261208-1908-*
 final_check.py
 read_draft.py
 save_2050.py
+# 2026-12-11 修正：不用 scripts/（那會連已追蹤檔的 add 都擋），改成逐檔
+scripts/*.py
+!scripts/publish_chenpi.py
+!scripts/cos_upload_chenpi_video.py
