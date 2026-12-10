@@ -33,7 +33,14 @@ if not (REPO_DIR / "index.html").is_file():
     raise RuntimeError(f"❌ REPO_DIR 路径无效：{REPO_DIR}\n   找不到 index.html，请检查 {_cfg}")
 SITE_URL = "https://www.yiyichenpi.com"
 CHAR_CORRECT = chr(0x6EE2)
-VAULT_DIR = f"C:\\Users\\a\\Desktop\\MianAI知识库\\MianAI知识库\\vault\\{CHAR_CORRECT}{CHAR_CORRECT}姐讲陈皮故事"
+_vcfg = Path(r"D:\ObsidianVaults\MyVault\DeepSeek Harness (dsh)\chenpi-work\vault_path.txt")
+if _vcfg.is_file():
+    VAULT_DIR = _vcfg.read_text(encoding="utf-8").strip()
+else:
+    VAULT_DIR = f"C:\\Users\\a\\Desktop\\MianAI知识库\\MianAI知识库\\vault\\{CHAR_CORRECT}{CHAR_CORRECT}姐讲陈皮故事"
+    print(f"⚠️ vault 配置不存在：{_vcfg}，用硬编码兜底", file=sys.stderr)
+if not os.path.isdir(VAULT_DIR):
+    raise RuntimeError(f"❌ VAULT_DIR 无效：{VAULT_DIR}")
 
 
 def hk_text(value):
