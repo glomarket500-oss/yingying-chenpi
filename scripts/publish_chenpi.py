@@ -22,7 +22,15 @@ try:
 except ImportError:
     HK_CONVERTER = None
 
-REPO_DIR = r"C:\Users\a\Desktop\chenpi-website"
+REPO_DIR = None
+_cfg = Path(r"D:\ObsidianVaults\MyVault\DeepSeek Harness (dsh)\chenpi-work\repo_path.txt")
+if _cfg.is_file():
+    REPO_DIR = Path(_cfg.read_text(encoding="utf-8").strip())
+else:
+    REPO_DIR = Path.cwd()
+    print(f"⚠️ 配置文件不存在：{_cfg}\n   兜底用 cwd={REPO_DIR}，请确认是否正确", file=sys.stderr)
+if not (REPO_DIR / "index.html").is_file():
+    raise RuntimeError(f"❌ REPO_DIR 路径无效：{REPO_DIR}\n   找不到 index.html，请检查 {_cfg}")
 SITE_URL = "https://www.yiyichenpi.com"
 CHAR_CORRECT = chr(0x6EE2)
 VAULT_DIR = f"C:\\Users\\a\\Desktop\\MianAI知识库\\MianAI知识库\\vault\\{CHAR_CORRECT}{CHAR_CORRECT}姐讲陈皮故事"

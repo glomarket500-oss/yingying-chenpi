@@ -22,7 +22,17 @@ from pathlib import Path
 # SecretId = "..."
 # =================================================================
 
-REPO = Path(r"C:\Users\a\Desktop\chenpi-website")
+_cfg = Path(r"D:\ObsidianVaults\MyVault\DeepSeek Harness (dsh)\chenpi-work\repo_path.txt")
+if _cfg.is_file():
+    REPO = Path(_cfg.read_text(encoding="utf-8").strip())
+else:
+    REPO = Path.cwd()
+    print(f"⚠️ 配置文件不存在：{_cfg}\n   兜底用 cwd={REPO}，请确认是否正确", file=sys.stderr)
+
+# 运行时自检：REPO 必须是仓库根目录（含 videos.html）
+if not (REPO / "videos.html").is_file():
+    raise RuntimeError(f"❌ REPO 路径无效：{REPO}\n   找不到 videos.html，请检查 {_cfg}")
+
 VIDEOS_HTML = REPO / "videos.html"
 COS_VIDEO_DIR = "chenpi-videos/"
 COS_COVER_DIR = "chenpi-videos/covers/"
