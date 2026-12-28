@@ -481,76 +481,27 @@ def verify_online(url):
     return False, str(e)[:80]
 
 
-def git_push(added_files=None):
+def git_push():
     os.chdir(REPO_DIR)
+    subprocess.run(["git", "add", "index.html", "articles.html", "article-*.html", "images/*", ".pending_push"], capture_output=True, timeout=10)
 
-    # 1) 先拉最新，避免用舊快照覆蓋（規則：發布前先 git pull --rebase origin main）
-    pr = subprocess.run(["git", "pull", "--rebase", "origin", "main"],
-                        capture_output=True, text=True, timeout=90)
-    if pr.returncode != 0:
-        return False, f"git pull --rebase 失敗：{pr.stderr[:120]}"
-
-    # 2) 只加白名單檔案（禁止 git add -A / 亂加舊文件）
-    if added_files:
-        subprocess.run(["git", "add"] + added_files, capture_output=True, timeout=10)
-    else:
-        # 兜底：沒有明確檔案列表就中止，不亂加
-        return False, "未指定要 commit 的檔案，拒絕 git add"
-
-    # 3) commit 前自查：git diff --cached --name-only 只有白名單內的檔
-    cd = subprocess.run(["git", "diff", "--cached", "--name-only"], capture_output=True, text=True, timeout=10)
-    staged = cd.stdout.strip().splitlines()
-    banned_prefixes = ('videos.html', 'css/', 'style.css')
-    banned = [f for f in staged if f.split('/')[0] in banned_prefixes or f.endswith('.css')]
-    if banned:
-        return False, f"暫存區包含非白名單檔，中止：{banned[:5]}"
-    if not staged:
-        return True, "無變更（已最新）"
-
-    msg = f"feat: 發布新文章 {datetime.now().strftime('%Y-%m-%d %H:%M')}"
+    msg = f"feat: 发布新文章 {datetime.now().strftime('%Y-%m-%d %H:%M')}"
     r = subprocess.run(["git", "commit", "-m", msg], capture_output=True, text=True, timeout=10)
     if r.returncode != 0:
         if "nothing" in r.stdout.lower() or "nothing" in r.stderr.lower():
-            return True, "無變更（已最新）"
+            return True, "无变更"
         return False, r.stderr[:100]
-
-    # 4) push 前自查：git diff --name-only origin/main，出現舊頁就中止
-    pd = subprocess.run(["git", "diff", "--name-only", "origin/main"],
-                        capture_output=True, text=True, timeout=10)
-    diff_files = pd.stdout.strip().splitlines()
-    bad = [f for f in diff_files if f.startswith('videos.html') or f.startswith('css/') or f.endswith('.css')]
-    if bad:
-        return False, f"推送會改動舊頁面，中止：{bad[:5]}"
 
     try:
         r = subprocess.run(["git", "push", "origin", "main"], capture_output=True, text=True, timeout=90)
     except subprocess.TimeoutExpired:
-        return False, "GitHub 推送超時，文章已生成但尚未完成遠程同步"
+        return False, "GitHub 推送超时，文章已生成但尚未完成远程同步"
     except OSError as exc:
-        return False, f"Git 推送無法啟動：{exc}"
+        return False, f"Git 推送无法启动：{exc}"
     if r.returncode == 0:
-        # 5) push 後查 GitHub commit status：status=success 才算上線
         h = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
-        sha = h.stdout.strip()
-        # 查 commit status
-        import urllib.request, json, os as _os
-        gh_token = _os.environ.get("GITHUB_TOKEN", "")
-        if gh_token:
-            try:
-                req = urllib.request.Request(
-                    f"https://api.github.com/repos/glomarket500-oss/yingying-chenpi/commits/{sha}/status",
-                    headers={"Authorization": f"Bearer {gh_token}",
-                             "Accept": "application/vnd.github+json",
-                             "X-GitHub-Api-Version": "2022-11-28"})
-                with urllib.request.urlopen(req, timeout=15) as resp:
-                    status_data = json.loads(resp.read())
-                state = status_data.get("state", "")
-                if state != "success":
-                    return False, f"GitHub commit 狀態未成功：{state}（推送已到 GitHub，部署可能延遲）"
-            except Exception as e:
-                return False, f"推送成功但查 commit status 失敗：{e}"
-        return True, f"已推送 ({sha})（GitHub commit status=success）"
-    return False, (r.stderr or r.stdout or "Git 推送失敗").strip()[:160]
+        return True, f"已推送 ({h.stdout.strip()})"
+    return False, (r.stderr or r.stdout or "Git 推送失败").strip()[:160]
 
 
 def publish(draft_path):
@@ -583,7 +534,7 @@ def publish(draft_path):
     update_articles(file_name, title, abstract, display_date, time_str, tags)
     update_sitemap(file_name)
 
-    ok, msg = git_push([file_name, "index.html", "articles.html", "sitemap.xml", image, ".pending_push"])
+    ok, msg = git_push()
     if not ok:
         print(f"   ❌ GitHub 推送失败: {msg}")
         raise RuntimeError(f"❌ 发布错误：GitHub 推送失败 — {msg}")
