@@ -170,7 +170,7 @@ def build_html(title, body_html, tags, date_str, time_str, faqs, image_url, url,
     meta_description = html.escape(description or title, quote=True)
     meta_keywords = html.escape(','.join(str(t) for t in tag_list[:8]), quote=True)
     source_caption = (image_source or "").strip()
-    no_source_markers = {"", "暫不署名", "暂不署名", "無", "无", "不寫來源", "不写来源", "none", "null", "AI生成配圖", "AI生成配图", "AI生成", "AI生成圖", "AI生成图"}
+    no_source_markers = {"", "暫不署名", "暂不署名", "無", "无", "不寫來源", "不写来源", "none", "null"}
     article_image = ''
     if image_url:
         safe_image = html.escape(image_url, quote=True)
@@ -264,8 +264,8 @@ def build_html(title, body_html, tags, date_str, time_str, faqs, image_url, url,
 </head>
 <body>
     <nav class="nav">
-        <a href="index.html" class="logo">
-            <span class="logo-brand">溢豐堂</span>
+        <a href="index.html" class="nav-logo">
+            <span class="brand">溢豐堂</span>
             <span>滢滢家新會陳皮</span>
         </a>
         <div class="nav-links">
@@ -341,7 +341,7 @@ def update_index(title, abstract, display_date, time_str, file_name, image_url="
     image_html = ""
     if image_url:
         safe_image = html.escape(image_url, quote=True)
-        no_source_markers = {"", "暫不署名", "暂不署名", "無", "无", "不寫來源", "不写来源", "none", "null", "AI生成配圖", "AI生成配图", "AI生成", "AI生成圖", "AI生成图"}
+        no_source_markers = {"", "暫不署名", "暂不署名", "無", "无", "不寫來源", "不写来源", "none", "null"}
         if (image_source or "").strip() in no_source_markers:
             image_html = f'''<figure class="featured-image no-source">
                 <img src="{safe_image}" alt="{html.escape(title, quote=True)}">
